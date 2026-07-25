@@ -1,0 +1,4 @@
+:root{--bg:#0f1724;--fg:#e6eef8}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+.app{padding:24px;color:var(--fg);background:var(--bg);min-height:100vh}
+header h1{margin:0 0 12px 0}
