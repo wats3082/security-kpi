@@ -26,6 +26,7 @@ nav button { border: 0; background: transparent; color: var(--muted); border-rad
 nav button span { width: 18px; text-align: center; color: #668079; font-weight: 700; }
 nav button:hover, nav button.active { background: var(--green-dim); color: var(--text); }
 nav button.active span { color: var(--green); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .sidebar-foot { margin-top: auto; color: var(--muted); font-size: .78rem; padding: 12px 8px; display: flex; align-items: center; gap: 8px; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
 .status-dot.live { background: var(--green); box-shadow: 0 0 0 4px rgba(77, 227, 178, .1); }
@@ -86,8 +87,9 @@ h2 { margin: 0; font-size: 1rem; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 input, select { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); padding: 11px 12px; outline: none; }
 input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(77,227,178,.08); }
-.primary { border: 0; background: var(--green); color: #06110d; padding: 11px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; justify-self: start; }
+.primary { border: 0; background: var(--green); color: #06110d; padding: 11px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; justify-self: start; text-decoration: none; }
 .primary:hover { filter: brightness(1.08); }
+input:disabled, select:disabled { opacity: .72; cursor: not-allowed; }
 .form-message { color: var(--amber); font-size: .78rem; }
 .methodology { display: grid; gap: 13px; }
 .methodology h2:not(:first-child) { margin-top: 13px; }
@@ -99,10 +101,10 @@ code { padding: 11px; color: var(--green); background: var(--surface-2); border:
   .detail-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; padding: 15px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; min-width: 0; height: auto; padding: 15px; overflow: hidden; border-right: 0; border-bottom: 1px solid var(--border); }
   .brand { padding: 0 4px 12px; }
-  nav { display: flex; overflow-x: auto; }
+  nav { width: 100%; display: flex; overflow-x: auto; }
   nav button { white-space: nowrap; }
   .sidebar-foot { display: none; }
   .topbar { min-height: 90px; }
@@ -110,4 +112,7 @@ code { padding: 11px; color: var(--green); background: var(--surface-2); border:
   .hero-grid, .form-grid { grid-template-columns: 1fr; }
   .score-card { grid-column: auto; }
   .chart-wrap { height: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }

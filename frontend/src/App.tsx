@@ -23,6 +23,7 @@ type Dashboard = {
   recommendations: { metric: string; severity: string; title: string; action: string }[];
 };
 type Tab = 'dashboard' | 'ingest' | 'methodology';
+const staticDemo = import.meta.env.VITE_STATIC_DEMO === 'true';
 
 const DEMO: Dashboard = {
   generatedAt: '2026-08-05T12:00:00.000Z',
@@ -57,10 +58,11 @@ const linePoints = (trend: Dashboard['trend']) => trend
 export default function App() {
   const [active, setActive] = useState<Tab>('dashboard');
   const [dashboard, setDashboard] = useState(DEMO);
-  const [mode, setMode] = useState<'loading' | 'live' | 'demo'>('loading');
+  const [mode, setMode] = useState<'loading' | 'live' | 'demo'>(staticDemo ? 'demo' : 'loading');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    if (staticDemo) return;
     fetch('/api/dashboard')
       .then((response) => {
         if (!response.ok) throw new Error('API unavailable');
@@ -108,26 +110,26 @@ export default function App() {
         </div>
         <nav aria-label="Main navigation">
           {(['dashboard', 'ingest', 'methodology'] as Tab[]).map((tab) => (
-            <button key={tab} className={active === tab ? 'active' : ''} onClick={() => setActive(tab)}>
-              <span>{tab === 'dashboard' ? '◫' : tab === 'ingest' ? '+' : 'i'}</span>
-              {tab === 'dashboard' ? 'Risk dashboard' : tab === 'ingest' ? 'Ingest KPI' : 'Methodology'}
+            <button key={tab} className={active === tab ? 'active' : ''} aria-current={active === tab ? 'page' : undefined} onClick={() => setActive(tab)}>
+              <span aria-hidden="true">{tab === 'dashboard' ? '◫' : tab === 'ingest' ? '+' : 'i'}</span>
+              {tab === 'dashboard' ? 'Risk dashboard' : tab === 'ingest' ? (staticDemo ? 'Ingestion contract' : 'Ingest KPI') : 'Methodology'}
             </button>
           ))}
         </nav>
-        <div className="sidebar-foot"><span className={`status-dot ${mode}`} />{mode === 'live' ? 'API connected' : mode === 'loading' ? 'Connecting…' : 'Demo dataset'}</div>
+        <div className="sidebar-foot"><span className={`status-dot ${mode}`} aria-hidden="true" />{mode === 'live' ? 'API connected' : mode === 'loading' ? 'Connecting…' : 'Static demo dataset'}</div>
       </aside>
 
       <main>
         <header className="topbar">
           <div>
             <p className="eyebrow">Enterprise security posture</p>
-            <h1>{active === 'dashboard' ? 'Risk command center' : active === 'ingest' ? 'KPI data ingestion' : 'Scoring methodology'}</h1>
+            <h1>{active === 'dashboard' ? 'Risk command center' : active === 'ingest' ? (staticDemo ? 'Ingestion contract' : 'KPI data ingestion') : 'Scoring methodology'}</h1>
           </div>
           <div className="freshness">Updated {new Date(dashboard.generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         </header>
 
         {active === 'dashboard' && <DashboardView dashboard={dashboard} mode={mode} />}
-        {active === 'ingest' && <IngestForm onSubmit={ingest} message={message} />}
+        {active === 'ingest' && <IngestForm onSubmit={ingest} message={message} staticMode={staticDemo} />}
         {active === 'methodology' && <Methodology />}
       </main>
     </div>
@@ -136,7 +138,7 @@ export default function App() {
 
 function DashboardView({ dashboard, mode }: { dashboard: Dashboard; mode: string }) {
   return <div className="page">
-    {mode === 'demo' && <div className="notice"><strong>Demo mode.</strong> Start the API on port 3000 to ingest live data; realistic sample analytics remain available.</div>}
+    {mode === 'demo' && <div className="notice" role="status"><strong>Static demo.</strong> This public build uses a transparent, fixed six-week dataset. Run the API locally for validated ingestion and live recalculation.</div>}
     <section className="hero-grid">
       <article className="score-card">
         <div>
@@ -144,7 +146,7 @@ function DashboardView({ dashboard, mode }: { dashboard: Dashboard; mode: string
           <div className="score">{dashboard.postureScore}<span>/100</span></div>
           <span className={`pill ${dashboard.status}`}>{dashboard.status.replace('-', ' ')}</span>
         </div>
-        <div className="score-ring" style={{ '--score': `${dashboard.postureScore * 3.6}deg` } as CSSProperties}><span>{dashboard.postureScore}%</span></div>
+        <div className="score-ring" role="img" aria-label={`${dashboard.postureScore} percent security posture score`} style={{ '--score': `${dashboard.postureScore * 3.6}deg` } as CSSProperties}><span>{dashboard.postureScore}%</span></div>
       </article>
       <article className="summary-card">
         <p className="label">Control targets</p>
@@ -202,18 +204,22 @@ function DashboardView({ dashboard, mode }: { dashboard: Dashboard; mode: string
   </div>;
 }
 
-function IngestForm({ onSubmit, message }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; message: string }) {
+function IngestForm({ onSubmit, message, staticMode }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; message: string; staticMode: boolean }) {
   return <div className="page narrow">
-    <div className="section-intro"><p>Submit a normalized control measurement. The API validates the payload, stores it in memory, and immediately recalculates posture and recommendations.</p></div>
+    <div className="section-intro"><p>{staticMode
+      ? 'This read-only contract shows the payload accepted by the TypeScript API. Public hosting does not execute or pretend to persist submissions.'
+      : 'Submit a normalized control measurement. The API validates the payload, stores it in memory, and immediately recalculates posture and recommendations.'}</p></div>
     <form className="panel ingest-form" onSubmit={onSubmit}>
-      <label>Metric<select name="metric" required>{metricOptions.map((item) => <option key={item.metric} value={item.metric}>{item.label} ({item.unit})</option>)}</select></label>
+      <label>Metric<select name="metric" required disabled={staticMode}>{metricOptions.map((item) => <option key={item.metric} value={item.metric}>{item.label} ({item.unit})</option>)}</select></label>
       <div className="form-grid">
-        <label>Value<input name="value" type="number" min="0" step="0.1" required placeholder="94" /></label>
-        <label>Business unit<input name="businessUnit" maxLength={80} required defaultValue="Enterprise" /></label>
+        <label>Value<input name="value" type="number" min="0" step="0.1" required placeholder="94" disabled={staticMode} /></label>
+        <label>Business unit<input name="businessUnit" maxLength={80} required defaultValue="Enterprise" disabled={staticMode} /></label>
       </div>
-      <label>Observed at<input name="timestamp" type="datetime-local" max={new Date().toISOString().slice(0, 16)} required defaultValue={new Date().toISOString().slice(0, 16)} /></label>
-      {message && <div className="form-message">{message}</div>}
-      <button className="primary" type="submit">Validate and ingest KPI</button>
+      <label>Observed at<input name="timestamp" type="datetime-local" max={new Date().toISOString().slice(0, 16)} required defaultValue={new Date().toISOString().slice(0, 16)} disabled={staticMode} /></label>
+      {message && <div className="form-message" role="status" aria-live="polite">{message}</div>}
+      {staticMode
+        ? <a className="primary" href="https://github.com/wats3082/System-security-kpi#quick-start">Run the live API locally</a>
+        : <button className="primary" type="submit">Validate and ingest KPI</button>}
     </form>
   </div>;
 }

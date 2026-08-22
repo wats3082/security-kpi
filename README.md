@@ -2,6 +2,8 @@
 
 A portfolio-grade security analytics dashboard that turns operational control measurements into a normalized posture score and prioritized remediation queue.
 
+[**View the live interactive demo**](https://wats3082.github.io/System-security-kpi/)
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6)
 ![React](https://img.shields.io/badge/React-18-61dafb)
 ![Node](https://img.shields.io/badge/Node-20-5fa04e)
@@ -32,6 +34,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Vite proxies `/api` to `http://localhost:3000`.
+
+The GitHub Pages build is intentionally read-only: it uses the labeled demo dataset and makes no backend requests. Pushes to `main` deploy `frontend/dist` through `.github/workflows/pages.yml` with the repository-specific Vite asset base.
 
 ```bash
 # API tests and production builds
