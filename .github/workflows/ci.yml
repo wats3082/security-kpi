@@ -14,16 +14,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-      - name: Install deps
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Validate API
+        working-directory: backend
         run: |
-          cd backend
           npm ci
-      - name: Run lint
+          npm test
+          npm run build
+      - name: Build dashboard
+        working-directory: frontend
         run: |
-          cd backend
-          npm run lint
-      - name: Run build
-        run: |
-          cd backend
+          npm ci
           npm run build

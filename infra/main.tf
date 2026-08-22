@@ -12,8 +12,11 @@ variable "project_name" {
   default = "security-kpi"
 }
 
-# Basic placeholders for common infra components. Fill with real values and
-# secure secrets in a separate vars file or via your CI pipeline.
+variable "database_password" {
+  type        = string
+  description = "Database password supplied through TF_VAR_database_password or a secret manager."
+  sensitive   = true
+}
 
 resource "aws_ecr_repository" "api_repo" {
   name = "${var.project_name}-api"
@@ -23,8 +26,6 @@ resource "aws_ecs_cluster" "cluster" {
   name = "${var.project_name}-cluster"
 }
 
-# Example RDS Postgres instance (small, for dev). Replace instance_class
-# and remove publicly_accessible in production.
 resource "aws_db_instance" "postgres" {
   identifier = "${var.project_name}-db"
   engine = "postgres"
@@ -32,9 +33,11 @@ resource "aws_db_instance" "postgres" {
   instance_class = "db.t3.micro"
   name = "securitykpidb"
   username = "dbadmin"
-  password = "changeme"
-  skip_final_snapshot = true
-  publicly_accessible = true
+  password = var.database_password
+  storage_encrypted = true
+  skip_final_snapshot = false
+  final_snapshot_identifier = "${var.project_name}-final-snapshot"
+  publicly_accessible = false
 }
 
 # Placeholder Cognito user pool for auth; tighten settings for production.
